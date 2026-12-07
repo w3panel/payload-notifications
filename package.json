@@ -14,7 +14,7 @@
   "bugs": {
     "url": "https://github.com/w3panel/payload-notifications/issues"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "wtree",
   "repository": {
     "type": "git",
@@ -26,7 +26,8 @@
     "README.md",
     "COMPATIBILITY.md",
     "CHANGELOG.md",
-    "LICENSE"
+    "LICENSE",
+    "NOTICE"
   ],
   "type": "module",
   "main": "./dist/index.mjs",
