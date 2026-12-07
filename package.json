@@ -92,7 +92,7 @@
     "react": "19",
     "react-dom": "19",
     "rolldown": "^1.0.0-rc.7",
-    "typescript": "^5.9.3"
+    "typescript": "^7.0.2"
   },
   "peerDependencies": {
     "payload": "^3.92.0 || >=4.0.0-beta.4 <5",
