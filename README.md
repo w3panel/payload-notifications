@@ -2,6 +2,8 @@
 
 Production-ready notifications plugin for Payload CMS with an event-driven, multi-channel architecture for email, WhatsApp, SMS, and in-app delivery.
 
+Part of [TechNewWings open source](https://technewwings.com/open-source): Payload CMS plugins and tools built and maintained by TechNewWings.
+
 ## Features
 - Event-to-rule notification dispatch through Payload jobs (named `notifications` queue)
 - Deep Payload job tasks with input/output schemas, exponential retries, concurrency keys, and `onFail` hooks

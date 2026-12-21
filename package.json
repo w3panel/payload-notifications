@@ -15,7 +15,10 @@
     "url": "https://github.com/w3panel/payload-notifications/issues"
   },
   "license": "Apache-2.0",
-  "author": "wtree",
+  "author": {
+    "name": "wtree",
+    "url": "https://technewwings.com/open-source"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/w3panel/payload-notifications.git"
