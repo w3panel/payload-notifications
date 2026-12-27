@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The npm homepage link now goes to https://technewwings.com/open-source.
 - The README and `package.json` link to [TechNewWings open source](https://technewwings.com/open-source)
 
 ## [0.4.0-beta.2] - 2026-10-29
