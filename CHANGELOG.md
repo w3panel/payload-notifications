@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0-beta.6] - 2027-01-02
+
+Apps with several tenants. The new option is opt-in: without it there is no schema change and nothing to do.
+
+### Added
+
+- `hostTenantField: '<name>'`: your app owns the tenant field of `notification-deliveries` (and `notification-events` with `eventsInbox`). The plugin adds no `tenant` text field, writes an event's tenant to your field (for a relationship: the ID in the type of its collection), copies it to fallback deliveries, and uses it for the `tenancy` filters of deliveries, attempt logs and the overview. An event without a tenant leaves the field to your hooks. Payload doesn't start if the field is missing from one of those collections, because tenants would otherwise be lost silently. It works with or without `tenancy`
+
+### Fixed
+
+- Publishing (or rolling back, or re-seeding) a template used one shared `context` object for the whole process. Payload uses that object as `req.context`, so whatever a host's hooks stored there, such as the current tenant, was still there in the next publish: after tenant A published a template, a host that checks its request context refused tenant B's publish. Every publish now gets a new object
+
+### Moving from the `tenant` text field to your own
+
+Only needed when you set `hostTenantField`; the text field keeps working as before. SQL databases need a migration. See [docs/migration.md](docs/migration.md#your-own-tenant-field-hosttenantfield)
+
 ## [0.4.0-beta.5] - 2026-11-18
 
 Send-once release. Everything is opt-in or additive: defaults keep 0.4.0-beta.4 behaviour (see the type note below), and there is no schema change (no migration).

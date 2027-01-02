@@ -37,6 +37,7 @@ import { deliveryEndpoints } from './admin-ops/deliveries'
 import { groupGlobal, groupPluginCollections, withAdminComponents } from './admin-ops/adminConfig'
 import { settingsEndpoints } from './admin-ops/settings'
 import { statsEndpoint } from './admin-ops/stats'
+import { assertHostTenantField, tenantFieldName } from './data/tenantField'
 import { NotificationTemplatePartialsCollection } from './collections/NotificationTemplatePartials'
 import { NotificationThemeGlobal } from './collections/NotificationTheme'
 import { NotificationTemplateVersionsCollection } from './collections/NotificationTemplateVersions'
@@ -373,6 +374,7 @@ export const notificationsPlugin = (options: NotificationsPluginOptions = {}) =>
       },
       onInit: async (payload: Payload) => {
         runtime.payload = payload
+        assertHostTenantField(payload, runtime.options)
         for (const warning of collectTriggerWarnings(runtime.options)) {
           payload.logger?.warn?.(`payload-notifications: ${warning}`)
         }
@@ -421,21 +423,21 @@ export const registerCollections = (
       read: accessWithTenant(
         optionsGetter,
         'viewDeliveries',
-        options.tenancy ? 'delivery.tenant' : undefined,
+        options.tenancy ? `delivery.${tenantFieldName(options)}` : undefined,
       ),
     }),
     deliveries: withAccess(overrides?.deliveries, {
       read: accessWithTenant(
         optionsGetter,
         'viewDeliveries',
-        options.tenancy ? 'tenant' : undefined,
+        options.tenancy ? tenantFieldName(options) : undefined,
       ),
     }),
     events: withAccess(overrides?.events, {
       read: accessWithTenant(
         optionsGetter,
         'viewDeliveries',
-        options.tenancy ? 'tenant' : undefined,
+        options.tenancy ? tenantFieldName(options) : undefined,
       ),
     }),
     templates: withAccess(overrides?.templates, {
@@ -543,6 +545,7 @@ export const registerCollections = (
       NotificationEventsCollection({
         slug: options.collections.events,
         overrides: scoped.events,
+        hostOwnsTenant: Boolean(options.hostTenantField),
       }),
     )
   }
@@ -553,6 +556,7 @@ export const registerCollections = (
         slug: options.collections.deliveries,
         overrides: scoped.deliveries,
         endpoints: deliveryEndpoints(optionsGetter),
+        hostOwnsTenant: Boolean(options.hostTenantField),
       }),
     )
   }

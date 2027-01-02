@@ -1,5 +1,6 @@
 import type { Endpoint, Payload, PayloadRequest, Where } from 'payload'
 import type { NormalizedNotificationsPluginOptions } from '../types'
+import { tenantFieldName } from '../data/tenantField'
 import { denyUnless, tenantWhere } from './access'
 
 /** At most this many records are read per collection; larger windows are sampled. */
@@ -242,7 +243,7 @@ export const statsEndpoint = (
       ? {
           deliveries: tenantWhere(req, options),
           events: tenantWhere(req, options),
-          logs: tenantWhere(req, options, 'delivery.tenant'),
+          logs: tenantWhere(req, options, `delivery.${tenantFieldName(options)}`),
         }
       : undefined
     return Response.json(await computeStats(req.payload, options, { days, scope }))

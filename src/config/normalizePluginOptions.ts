@@ -230,6 +230,15 @@ const normalizeTenancy = (
   return { field: tenancy.field, userField: tenancy.userField || tenancy.field }
 }
 
+const normalizeHostTenantField = (value: unknown): string => {
+  if (typeof value !== 'string' || !/^[A-Za-z_]\w*$/.test(value)) {
+    throw new Error(
+      `payload-notifications: hostTenantField must be a top-level field name, got ${JSON.stringify(value)}`,
+    )
+  }
+  return value
+}
+
 const normalizeQuietHours = (
   quietHours: NonNullable<NotificationsPluginOptions['quietHours']>,
 ): NonNullable<NormalizedNotificationsPluginOptions['quietHours']> => {
@@ -561,6 +570,9 @@ export const normalizePluginOptions = (
     access: normalizeAccess(options.access),
     adminTriggers: normalizeAdminTriggers(options.adminTriggers),
     ...(options.tenancy ? { tenancy: normalizeTenancy(options.tenancy) } : {}),
+    ...(options.hostTenantField !== undefined
+      ? { hostTenantField: normalizeHostTenantField(options.hostTenantField) }
+      : {}),
     ...(options.quietHours ? { quietHours: normalizeQuietHours(options.quietHours) } : {}),
   }
 

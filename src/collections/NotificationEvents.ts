@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, Field, FieldAccess } from 'payload'
 import { versionedCollectionDefaults } from '../compat'
+import { withoutPluginTenantField } from '../data/tenantField'
 
 export type NotificationEventsCollectionOverrides = {
   access?: Partial<CollectionConfig['access']>
@@ -51,9 +52,12 @@ const baseFields: Field[] = [
 export const NotificationEventsCollection = ({
   slug = 'notification-events',
   overrides,
+  hostOwnsTenant = false,
 }: {
   slug?: string
   overrides?: NotificationEventsCollectionOverrides
+  /** The app adds the tenant field itself (`hostTenantField`): none here. */
+  hostOwnsTenant?: boolean
 } = {}): CollectionConfig => ({
   slug,
   versions: false,
@@ -74,6 +78,6 @@ export const NotificationEventsCollection = ({
     defaultColumns: ['name', 'status', 'sourceType', 'deliveries', 'occurredAt'],
     ...overrides?.admin,
   },
-  fields: overrides?.fields || baseFields,
+  fields: overrides?.fields || withoutPluginTenantField(baseFields, hostOwnsTenant),
   timestamps: true,
 })

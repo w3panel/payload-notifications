@@ -6,7 +6,7 @@ import type {
   NotificationTemplateRegistry,
 } from '../types'
 import { getDefaultTemplateRegistry } from './context'
-import { publishTemplate } from './lifecycle'
+import { publishTemplate, publishingContext } from './lifecycle'
 import { contentOf } from './versions'
 
 export type SeedTemplatesResult = {
@@ -153,7 +153,7 @@ export const seedTemplatesFromRegistry = async ({
             collection: options.collections.templates,
             id: doc.id,
             data: { seedHash } as never,
-            context: { payloadNotificationsPublishingTemplate: true },
+            context: publishingContext(),
           })
           result.updated.push(slug)
           continue

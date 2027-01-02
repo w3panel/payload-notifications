@@ -1,4 +1,11 @@
-import { buildConfig, getPayload, type CollectionConfig, type Payload } from 'payload'
+import {
+  buildConfig,
+  getPayload,
+  type CollectionConfig,
+  type Field,
+  type Payload,
+  type Plugin,
+} from 'payload'
 import { notificationsPlugin } from '../../src'
 import type { NotificationsPluginOptions } from '../../src/types'
 
@@ -71,9 +78,15 @@ export type TestPayload = {
 export const startPayload = async ({
   plugin,
   collections = [],
+  userFields = [],
+  plugins = [],
 }: {
   plugin: NotificationsPluginOptions
   collections?: CollectionConfig[]
+  /** Extra fields on `users`. */
+  userFields?: Field[]
+  /** Plugins registered after this one, like a host's tenancy plugin. */
+  plugins?: Plugin[]
 }): Promise<TestPayload> => {
   const emails: SentEmail[] = []
   const config = await buildConfig({
@@ -107,11 +120,12 @@ export const startPayload = async ({
             ],
           },
           { name: 'marketingOptIn', type: 'checkbox' },
+          ...userFields,
         ],
       },
       ...collections,
     ],
-    plugins: [notificationsPlugin(plugin)],
+    plugins: [notificationsPlugin(plugin), ...plugins],
     jobs: { enableConcurrencyControl: true } as never,
     logger: { options: { level: 'error' } } as never,
   })

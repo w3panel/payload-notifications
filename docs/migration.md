@@ -169,3 +169,24 @@ Existing templates stay in code mode. To redesign one, set **Email → Editor** 
 - **Events with an `idempotencyKey` and no `eventId`** get `eventId = evt_k_<key>`. With `eventsInbox: true`, a second emit with the same key is now dropped at the inbox instead of being planned again (its deliveries were already deduplicated by key).
 - **Errors with an HTTP status** are classified by that status. A 429 from Payload's Resend adapter is now retried; a 4xx stays permanent.
 - **Recommended for transactional mail:** `requireIdempotencyKey: ['transactional']`, `jobs.inlineSendLimit: 5`, `templates.cacheTtlMs: 30_000`, `preferences.mandatoryInUserFields: true`, the Resend provider, and `drainNotificationQueue` after the response with a one-minute cron as the safety net. See the CHANGELOG for details.
+
+## Your own tenant field (`hostTenantField`)
+
+From 0.4.0-beta.6, opt-in. Without the option nothing changes: deliveries and events keep their `tenant` text field.
+
+To let your app own the field, set `hostTenantField` and migrate `notification_deliveries` (and `notification_events` with `eventsInbox`). Example for a relationship, also named `tenant`, on Postgres:
+
+1. **Add, don't replace.** The generated migration drops the text column `tenant`. Take that statement out: instances of the previous release still write to it during the deploy. Keep the new nullable column (`tenant_id`).
+2. **Watch the index name.** The text column's index and the relationship's index have the same name (`notification_deliveries_tenant_idx`), so `CREATE INDEX IF NOT EXISTS` would do nothing. Rename the old one first.
+3. **Copy the rows whose text is the ID of an existing tenant.** Report the others (empty, unknown, or a tenant that was deleted) and leave them empty; don't guess.
+4. Drop the text column and its index in a later release.
+
+```sql
+ALTER TABLE notification_deliveries ADD COLUMN IF NOT EXISTS tenant_id integer REFERENCES tenants(id) ON DELETE SET NULL;
+ALTER INDEX notification_deliveries_tenant_idx RENAME TO notification_deliveries_tenant_text_idx;
+CREATE INDEX notification_deliveries_tenant_idx ON notification_deliveries (tenant_id);
+UPDATE notification_deliveries d SET tenant_id = t.id
+  FROM tenants t WHERE d.tenant_id IS NULL AND d.tenant = t.id::text;
+```
+
+On a large table, run the last statement in batches.

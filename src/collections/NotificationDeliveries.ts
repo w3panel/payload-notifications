@@ -1,5 +1,6 @@
 import type { Access, CollectionConfig, Endpoint, Field, FieldAccess } from 'payload'
 import { versionedCollectionDefaults } from '../compat'
+import { withoutPluginTenantField } from '../data/tenantField'
 
 export type NotificationDeliveriesCollectionOverrides = {
   access?: Partial<CollectionConfig['access']>
@@ -12,6 +13,8 @@ type BuildNotificationDeliveriesCollectionArgs = {
   overrides?: NotificationDeliveriesCollectionOverrides
   /** Inspect / retry / cancel endpoints. */
   endpoints?: Endpoint[]
+  /** The app adds the tenant field itself (`hostTenantField`): none here. */
+  hostOwnsTenant?: boolean
 }
 
 /** Admin panel with attempts, context and retry / cancel actions. */
@@ -136,6 +139,7 @@ export const NotificationDeliveriesCollection = ({
   slug = 'notification-deliveries',
   overrides,
   endpoints,
+  hostOwnsTenant = false,
 }: BuildNotificationDeliveriesCollectionArgs = {}): CollectionConfig => ({
   slug,
   versions: false,
@@ -178,7 +182,7 @@ export const NotificationDeliveriesCollection = ({
     overrides?.fields ||
     ([
       inspectorField,
-      ...baseFields.map((field) =>
+      ...withoutPluginTenantField(baseFields, hostOwnsTenant).map((field) =>
         'relationTo' in field && field.relationTo === SELF ? { ...field, relationTo: slug } : field,
       ),
     ] as Field[]),

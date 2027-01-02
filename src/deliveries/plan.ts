@@ -9,6 +9,7 @@ import type {
   ResolvedRecipient,
 } from '../types'
 import { createSensitiveFieldMatcher } from '../data/sensitive'
+import { tenantData } from '../data/tenantField'
 import { generateEventId } from '../events/registry'
 import { NOTIFICATION_SEND_TASK } from '../jobs/constants'
 import { writeNotificationLog } from '../jobs/writeLog'
@@ -482,7 +483,7 @@ const planTrigger = async ({
       idempotencyKey: recordKey,
       dedupeKey: plan.dedupeKey,
       category: deliveryCategory(trigger.category, classification),
-      ...(event.tenant ? { tenant: event.tenant } : {}),
+      ...tenantData(payload, options, options.collections.deliveries, event.tenant),
       fallback: delivery.fallback,
       recipientDestinations: recipient.destinations,
       ...retryFields(resolveRetryPolicy(options, trigger.reliability, delivery.channel)),

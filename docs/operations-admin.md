@@ -103,3 +103,19 @@ With `tenancy: { field, userField }`:
 - Users without a tenant (platform admins) see everything.
 
 Triggers, templates, partials and the theme are app-wide configuration and are shared.
+
+#### Your own tenant field
+
+By default the tenant is kept in a text field, `tenant`, on deliveries and events. If your app already gives every collection a tenant field (a tenancy plugin), say so:
+
+```ts
+plugins: [
+  notificationsPlugin({ hostTenantField: 'tenant' }),
+  tenancyPlugin(), // adds its `tenant` relationship to every collection, after the plugin above
+]
+```
+
+- The plugin adds no tenant field, and writes an event's tenant to yours. A relationship gets the ID in the type of its collection.
+- An event without a tenant writes nothing: your hooks decide.
+- The field must be a top-level field of `notification-deliveries`, and of `notification-events` with `eventsInbox`. Payload doesn't start without it.
+- It is independent of `tenancy`. With both, the filters above use your field.

@@ -351,6 +351,13 @@ export type NotificationsPluginOptions = {
     /** Tenant field on users. Defaults to `field`. */
     userField?: string
   }
+  /**
+   * Your app owns the tenant field of deliveries and events: the name of the field that it (for
+   * example a tenancy plugin registered after this one) adds to those collections. The plugin then
+   * adds no `tenant` field of its own, writes an event's tenant to yours (a relationship or a plain
+   * value) and filters by it. Without it the plugin keeps its own `tenant` text field.
+   */
+  hostTenantField?: string
 }
 
 export type NormalizedNotificationsPluginOptions = {
@@ -498,6 +505,7 @@ export type NormalizedNotificationsPluginOptions = {
     cacheTtlMs: number
   }
   tenancy?: { field: string; userField: string }
+  hostTenantField?: string
   quietHours?: {
     start: string
     end: string

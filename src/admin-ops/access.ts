@@ -1,4 +1,5 @@
 import type { Access, PayloadRequest, Where } from 'payload'
+import { tenantFieldName } from '../data/tenantField'
 import type { NotificationAccessCheck, NormalizedNotificationsPluginOptions } from '../types'
 
 type GetOptions = () => NormalizedNotificationsPluginOptions
@@ -25,8 +26,8 @@ export const userTenant = (
  */
 export const tenantWhere = (
   req: PayloadRequest,
-  options: Pick<NormalizedNotificationsPluginOptions, 'tenancy'>,
-  field = 'tenant',
+  options: Pick<NormalizedNotificationsPluginOptions, 'tenancy' | 'hostTenantField'>,
+  field = tenantFieldName(options),
 ): Where | undefined => {
   const tenant = userTenant(req, options)
   return tenant === undefined ? undefined : ({ [field]: { equals: tenant } } as Where)

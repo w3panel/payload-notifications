@@ -1,5 +1,6 @@
 import type { Payload, PayloadRequest } from 'payload'
 import { isDuplicateKeyError } from '../data/errors'
+import { tenantData } from '../data/tenantField'
 import type { NormalizedNotificationsPluginOptions, NotificationEvent } from '../types'
 import type { DeliveryPlanResult } from '../deliveries/plan'
 import { NOTIFICATION_PROCESS_EVENT_TASK } from '../jobs/constants'
@@ -61,7 +62,7 @@ export const recordInboxEvent = async ({
         name: event.name,
         sourceType: event.source ? 'collection' : 'application',
         userId: event.userId,
-        tenant: event.tenant,
+        ...tenantData(payload, options, options.collections.events, event.tenant),
         classification: event.classification,
         idempotencyKey: event.idempotencyKey,
         depth: event.depth ?? 0,

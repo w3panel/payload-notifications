@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 import { isDuplicateKeyError } from '../data/errors'
 import { toRelationId } from '../data/ids'
+import { tenantData, tenantOf } from '../data/tenantField'
 import type {
   NormalizedNotificationsPluginOptions,
   NotificationDeliveryFallback,
@@ -31,6 +32,7 @@ export type FallbackSource = {
   recipientAlias?: string | null
   classification?: string | null
   category?: string | null
+  /** With `hostTenantField` the tenant is under that name instead. */
   tenant?: string | null
   idempotencyKey: string
   dedupeKey?: string | null
@@ -127,7 +129,12 @@ export const createFallbackDelivery = async ({
           destinationMasked: maskDestination(destination),
           classification: primary.classification,
           category: primary.category,
-          ...(primary.tenant ? { tenant: primary.tenant } : {}),
+          ...tenantData(
+            payload,
+            options,
+            options.collections.deliveries,
+            tenantOf(options, primary as unknown as Record<string, unknown>),
+          ),
           idempotencyKey,
           dedupeKey: primary.dedupeKey,
           context: primary.context,

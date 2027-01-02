@@ -2,8 +2,14 @@ import type { Endpoint, Payload, PayloadRequest } from 'payload'
 import type { NormalizedNotificationsPluginOptions } from '../types'
 import { TEMPLATE_CONTENT_FIELDS, loadTemplateSnapshot, snapshotTemplate } from './versions'
 
-/** Set on `req.context` while publishing so the collection hooks leave versioning alone. */
-const PUBLISHING_CONTEXT = { payloadNotificationsPublishingTemplate: true }
+/**
+ * `context` for a publish, so the collection hooks leave versioning alone. Always a new object:
+ * Payload uses it as `req.context` itself, so what a host's hooks store there (a tenant, a cache)
+ * would otherwise still be there in the next publish of the process.
+ */
+export const publishingContext = (): Record<string, unknown> => ({
+  payloadNotificationsPublishingTemplate: true,
+})
 
 type TemplateDoc = Record<string, unknown> & {
   id: string | number
@@ -60,7 +66,7 @@ export const publishTemplate = async ({
     collection,
     id,
     overrideAccess: true,
-    context: PUBLISHING_CONTEXT,
+    context: publishingContext(),
     data: {
       ...content,
       status: 'active',
